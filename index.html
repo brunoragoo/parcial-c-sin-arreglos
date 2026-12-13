@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcial C sin arreglos</title>
+<meta name="claude:search" content="Guía interactiva para aprender a resolver un parcial de programación en lenguaje C sin arreglos: carga con valor centinela, validación con do-while, acumuladores, contadores, punteros y funciones. Incluye un mapa del programa, una explicación paso a paso con el código creciendo, un simulador de consola, ejercicios para completar, preguntas de práctica y enunciados parecidos con solución.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--soft:light-dark(#4a5060,#a3a9b8);
+--red:light-dark(#c1121f,#ff6b74);--blue:light-dark(#0b4f8a,#79b6ff);
+--pane:light-dark(#f3f5f9,#171c25);--line:light-dark(#d9dde6,#2a3140);
+--new:light-dark(#fff1c2,#3b3212);--ok:light-dark(#0b6b3a,#5fd394);--okbg:light-dark(#e3f5ea,#12291d);--badbg:light-dark(#fde5e6,#311417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px}
+p{margin:0 0 1em;max-width:68ch}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+p code,li code,td code{background:var(--pane);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:14px 16px;line-height:1.55}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--pane)}
+.alt pre{background:var(--bg)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:15px}
+nav a:hover{background:var(--pane)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text]{font:16px "JetBrains Mono",monospace;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.k{color:var(--blue);font-weight:600}.s{color:var(--red)}.c{color:var(--soft);font-style:italic}.n{color:var(--red)}.f{color:var(--ink);font-weight:600}.pp{color:var(--soft)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{font-size:19px;color:var(--soft)}
+.recipe{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.recipe li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.recipe b.num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:var(--bg);font-size:15px}
+.map{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--pane)}
+.tree{display:grid;gap:10px}
+.node{display:inline-flex;align-items:center;font:600 14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.node.main{background:var(--ink);color:var(--bg)}
+.node.leaf{border-width:1px;font-weight:400;border-style:dashed}
+.node.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;padding-top:14px;border-top:2px solid var(--ink)}
+.col{display:grid;gap:8px;align-content:start;padding-left:10px;border-left:2px solid var(--line)}
+.col .tag{font-size:13px;color:var(--soft)}
+.detail{margin-top:16px}
+.detail p{font-size:16px;margin-bottom:.6em}
+
+/* concepts */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.card p{margin:0;font-size:16px}
+.mini{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{font-family:"JetBrains Mono",monospace;font-size:14px;text-align:left}
+.opts button.right{background:var(--okbg);border-color:var(--ok)}
+.opts button.wrong{background:var(--badbg);border-color:var(--red)}
+.fb{font-size:15px;margin-top:8px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+
+/* steps */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.steps button{min-width:44px;padding:8px 12px}
+.steps button.on{background:var(--red);border-color:var(--red);color:var(--bg)}
+.steps button.done{border-color:var(--red)}
+.stepgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.code{max-height:640px;overflow:auto;padding:12px 0}
+.code div{white-space:pre;padding:0 16px;min-height:1.55em}
+.code div.nw{background:var(--new);box-shadow:inset 4px 0 var(--red)}
+.code div.old{opacity:.55}
+.why{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin:14px 0}
+.trap{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin:14px 0}
+.why b,.trap b{display:block;font-size:15px}
+.stepnav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}
+.term{background:#0d1117;color:#d6dbe4;border-radius:12px;padding:14px;font:14px/1.55 "JetBrains Mono",monospace;height:360px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#ffd166}.term .err{color:#ff7a85}.term .res{color:#7ee2a8}.term .sys{color:#8b95a7}
+.entry{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.entry input{flex:1 1 160px}
+.vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.var{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);transition:background .4s}
+.var span{display:block;font-size:13px;color:var(--soft);font-family:"JetBrains Mono",monospace}
+.var b{font:600 20px "JetBrains Mono",monospace}
+.var.flash{background:var(--new)}
+.now{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg);font-size:15px}
+.now .fn{font:600 14px "JetBrains Mono",monospace;color:var(--red)}
+
+/* practice */
+.blank{font:14px "JetBrains Mono",monospace;width:7ch;padding:2px 4px;border:none;border-bottom:2px solid var(--red);background:var(--new);color:var(--ink);text-align:center;border-radius:3px}
+.blank.good{border-color:var(--ok);background:var(--okbg)}.blank.bad{background:var(--badbg)}
+.ex{margin-bottom:26px}
+.qz{border-top:1px solid var(--line);padding:16px 0}
+.qz h3{font-size:18px}
+.score{font:600 40px Literata,serif;color:var(--red)}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:12px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.checks{list-style:none;padding:0;display:grid;gap:4px;columns:2}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:16px}
+.checks input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:3px solid var(--ink)}
+.plan div{padding:14px 16px 14px 0}
+.plan b{display:block;font-size:30px;color:var(--red);line-height:1}
+@media(max-width:860px){.hero,.stepgrid,.sim{grid-template-columns:minmax(0,1fr)}.checks{columns:1}}
+@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav><div class="scroll">
+<a href="#mapa">Mapa</a><a href="#conceptos">Lo que tenés que saber</a><a href="#paso">Paso a paso</a><a href="#probar">Probalo</a><a href="#practicar">Practicá</a><a href="#variantes">Ejercicios parecidos</a><a href="#codigo">Código completo</a><a href="#checklist">Antes de entregar</a>
+</div></nav>
+
+<header class="band" id="mapa"><div class="wrap hero">
+<div>
+<h1>Cómo resolver el parcial de QuantumSoft, sin arreglos</h1>
+<p class="lead">Sin arreglos no podés guardar cada pieza: el peso de una pieza se pisa cuando cargás la siguiente. Por eso todo lo que tenés que informar se va <b>sumando y contando en el momento</b> en que se carga cada pieza.</p>
+<p>Todo ejercicio de este tipo se resuelve con la misma receta:</p>
+<ol class="recipe">
+<li><b class="num">1</b><span>Por cada dato que se ingresa, una función “hoja” <code>ingresarX()</code> que valida con <code>do-while</code> y lo devuelve con <code>return</code>.</span></li>
+<li><b class="num">2</b><span>Por cada resultado pedido, decidí qué es: acumulador (suma), contador, promedio, máximo o porcentaje.</span></li>
+<li><b class="num">3</b><span><code>main</code> declara esas variables y llama a entrada, proceso y salida. Nada más.</span></li>
+<li><b class="num">4</b><span>Si una función tiene que cambiar variables de otra, recibe su dirección (<code>&amp;</code>) y escribe con <code>*</code>.</span></li>
+</ol>
+</div>
+<div class="map">
+<h3>El mapa del programa</h3>
+<p style="font-size:15px;color:var(--soft)">Tocá cada función para ver qué hace y su código.</p>
+<div class="tree">
+<div><button class="node main" data-fn="main">main()</button></div>
+<div class="cols">
+<div class="col"><span class="tag">1 · carga</span><button class="node" data-fn="entradaDatos">entradaDatos()</button><button class="node leaf" data-fn="ingresarCodigo">ingresarCodigo()</button><button class="node leaf" data-fn="ingresarTurno">ingresarTurno()</button><button class="node leaf" data-fn="ingresarPeso">ingresarPeso()</button><button class="node leaf" data-fn="contarPiezasPorTurno">contarPiezasPorTurno()</button></div>
+<div class="col"><span class="tag">2 · cálculos</span><button class="node" data-fn="procesoDatos">procesoDatos()</button><button class="node leaf" data-fn="calcularPesoPromedio">calcularPesoPromedio()</button></div>
+<div class="col"><span class="tag">3 · pantalla</span><button class="node" data-fn="salidaResultados">salidaResultados()</button><button class="node leaf" data-fn="mostrarTurnosOrdenados">mostrarTurnosOrdenados()</button><button class="node leaf" data-fn="intercambiar">intercambiar()</button></div>
+</div>
+</div>
+<div class="detail" id="detail"></div>
+</div>
+</div></header>
+
+<section class="band alt" id="conceptos"><div class="wrap">
+<h2>Lo que tenés que saber antes de escribir una línea</h2>
+<p>Seis ideas alcanzan para este parcial. Leé cada una y respondé la pregunta de abajo: si la errás, volvé a leerla antes de seguir.</p>
+<div class="grid" id="concepts"></div>
+</div></section>
+
+<section class="band" id="paso"><div class="wrap">
+<h2>El paso a paso: el código va creciendo</h2>
+<p>Así conviene escribirlo en el parcial: primero el esqueleto, después cada parte. En amarillo, lo nuevo de cada paso.</p>
+<div class="steps" id="stepBtns"></div>
+<div class="stepgrid">
+<div id="stepText"></div>
+<pre class="code" id="stepCode"></pre>
+</div>
+</div></section>
+
+<section class="band alt" id="probar"><div class="wrap">
+<h2>Probalo: así se ejecuta el programa</h2>
+<p>Esta consola se comporta igual que el programa en C. Probá ingresar datos inválidos (un código 50, un turno <code>x</code>, un peso 600) para ver cómo el <code>do-while</code> te los vuelve a pedir, y mirá cómo cambian las variables.</p>
+<div class="sim">
+<div>
+<div class="term" id="term" aria-live="polite"></div>
+<form class="entry" id="simForm">
+<input type="text" id="simIn" autocomplete="off" aria-label="Valor a ingresar">
+<button class="pri" type="submit">Enter</button>
+<button type="button" id="simDemo">Cargar un ejemplo</button>
+<button type="button" id="simReset">Reiniciar</button>
+</form>
+</div>
+<div>
+<div class="vars" id="vars"></div>
+<div class="now" id="now"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="practicar"><div class="wrap">
+<h2>Practicá: completá los huecos</h2>
+<p>Escribí lo que falta y tocá Corregir. Son los lugares exactos donde más se pierden puntos.</p>
+<div id="blanks"></div>
+<h2 style="margin-top:40px">Preguntas de parcial</h2>
+<p>Puntaje: <span class="score" id="score">0</span> <span id="scoreOf"></span></p>
+<div id="quiz"></div>
+</div></section>
+
+<section class="band alt" id="variantes"><div class="wrap">
+<h2>Ejercicios parecidos para el recuperatorio</h2>
+<p>Hacelos en papel o en un compilador online (por ejemplo <a href="https://www.onlinegdb.com/online_c_compiler">onlinegdb.com</a>) <b>sin mirar la solución</b>. Usá la tabla para traducir del ejercicio original al nuevo.</p>
+<div id="variants"></div>
+</div></section>
+
+<section class="band" id="codigo"><div class="wrap">
+<div class="copyrow"><h2 style="margin:0">El programa completo</h2><button id="copyAll">Copiar código</button></div>
+<p>Sobre <code>return 0;</code>: es la única línea extra que casi todos los profes aceptan en <code>main</code>. Si el tuyo es muy estricto, en C99 se puede omitir.</p>
+<pre class="code" id="fullCode"></pre>
+</div></section>
+
+<section class="band alt" id="checklist"><div class="wrap">
+<h2>Antes de entregar, revisá esto</h2>
+<p>Es la grilla con la que te corrigen. Marcá cada punto mirando tu hoja (se guarda en este navegador).</p>
+<div class="bar"><i id="checkBar" style="width:0"></i></div>
+<ul class="checks" id="checks"></ul>
+<h3 style="margin-top:32px">Plan de estudio hasta el recuperatorio</h3>
+<div class="plan">
+<div><b>Día 1</b>Mapa y las seis ideas. Hacé el paso a paso leyendo los “por qué”.</div>
+<div><b>Día 2</b>Escribí el programa completo en papel sin mirar. Comparalo con el código y marcá tus errores.</div>
+<div><b>Día 3</b>Huecos y preguntas hasta sacar todo bien. Probá la consola con datos raros.</div>
+<div><b>Día 4</b>Kiosco y Gimnasio sin mirar la solución. Repasá esta lista.</div>
+</div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW=new Set(['int','char','float','void','return','if','else','while','do','for']);
+function hl(src){
+  const re=/(\/\*.*?\*\/|\/\/.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#include\s*<[^>]+>)|\b([A-Za-z_]\w*)\b(?=\s*\()|\b([A-Za-z_]\w*)\b|(\b\d+(?:\.\d+)?\b)/g;
+  let out='',last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));last=re.lastIndex;
+    const t=esc(m[0]);
+    if(m[1])out+=`<span class="c">${t}</span>`;
+    else if(m[2])out+=`<span class="s">${t}</span>`;
+    else if(m[3])out+=`<span class="pp">${t}</span>`;
+    else if(m[4])out+=KW.has(m[4])?`<span class="k">${t}</span>`:`<span class="f">${t}</span>`;
+    else if(m[5])out+=KW.has(m[5])?`<span class="k">${t}</span>`:t;
+    else out+=`<span class="n">${t}</span>`;
+  }
+  return out+esc(src.slice(last));
+}
+const block=src=>src.split('\n').map(l=>`<div>${hl(l)||' '}</div>`).join('');
+
+/* ---------- Código completo, cada línea marcada con el paso en que aparece ---------- */
+const TAGGED=String.raw`1|#include <stdio.h>
+1|
+1|/* ===== Prototipos ===== */
+1|void  entradaDatos(float *pesoTotal, int *cantPiezas, int *cantM, int *cantT, int *cantN);
+2|int   ingresarCodigo(void);
+2|char  ingresarTurno(void);
+2|float ingresarPeso(void);
+4|void  contarPiezasPorTurno(char turno, int *cantM, int *cantT, int *cantN);
+1|
+1|void  procesoDatos(float pesoTotal, int cantPiezas, float *pesoPromedio);
+5|float calcularPesoPromedio(float pesoTotal, int cantPiezas);
+1|
+1|void  salidaResultados(float pesoTotal, float pesoPromedio, int cantM, int cantT, int cantN);
+7|void  mostrarTurnosOrdenados(int cantM, int cantT, int cantN);
+7|void  intercambiar(int *cantA, int *cantB, char *turnoA, char *turnoB);
+1|
+1|/* ===== main: solo variables y las 3 llamadas ===== */
+1|int main(void)
+1|{
+1|    float pesoTotal, pesoPromedio;
+1|    int cantPiezas, cantM, cantT, cantN;
+1|
+1|    entradaDatos(&pesoTotal, &cantPiezas, &cantM, &cantT, &cantN);
+1|    procesoDatos(pesoTotal, cantPiezas, &pesoPromedio);
+1|    salidaResultados(pesoTotal, pesoPromedio, cantM, cantT, cantN);
+1|
+1|    return 0;
+1|}
+3|
+3|/* ===== Entrada de datos ===== */
+3|void entradaDatos(float *pesoTotal, int *cantPiezas, int *cantM, int *cantT, int *cantN)
+3|{
+3|    int codigo;
+3|    char turno;
+3|    float peso;
+3|
+4|    *pesoTotal = 0;
+4|    *cantPiezas = 0;
+4|    *cantM = 0;
+4|    *cantT = 0;
+4|    *cantN = 0;
+4|
+3|    codigo = ingresarCodigo();
+3|    while (codigo != -1)
+3|    {
+3|        turno = ingresarTurno();
+3|        peso = ingresarPeso();
+4|
+4|        *pesoTotal = *pesoTotal + peso;
+4|        *cantPiezas = *cantPiezas + 1;
+4|        contarPiezasPorTurno(turno, cantM, cantT, cantN);
+3|
+3|        codigo = ingresarCodigo();
+3|    }
+3|}
+2|
+2|int ingresarCodigo(void)
+2|{
+2|    int codigo;
+2|    do
+2|    {
+2|        printf("Codigo de pieza (1000 a 9999, -1 para terminar): ");
+2|        scanf("%d", &codigo);
+2|    } while (codigo != -1 && (codigo < 1000 || codigo > 9999));
+2|    return codigo;
+2|}
+2|
+2|char ingresarTurno(void)
+2|{
+2|    char turno;
+2|    do
+2|    {
+2|        printf("Turno (M = Manana, T = Tarde, N = Noche): ");
+2|        scanf(" %c", &turno);
+2|    } while (turno != 'M' && turno != 'T' && turno != 'N');
+2|    return turno;
+2|}
+2|
+2|float ingresarPeso(void)
+2|{
+2|    float peso;
+2|    do
+2|    {
+2|        printf("Peso en gramos (0.1 a 500.0): ");
+2|        scanf("%f", &peso);
+2|    } while (peso < 0.1 || peso > 500.0);
+2|    return peso;
+2|}
+4|
+4|void contarPiezasPorTurno(char turno, int *cantM, int *cantT, int *cantN)
+4|{
+4|    if (turno == 'M')
+4|        *cantM = *cantM + 1;
+4|    else if (turno == 'T')
+4|        *cantT = *cantT + 1;
+4|    else
+4|        *cantN = *cantN + 1;
+4|}
+5|
+5|/* ===== Proceso de datos ===== */
+5|void procesoDatos(float pesoTotal, int cantPiezas, float *pesoPromedio)
+5|{
+5|    *pesoPromedio = calcularPesoPromedio(pesoTotal, cantPiezas);
+5|}
+5|
+5|float calcularPesoPromedio(float pesoTotal, int cantPiezas)
+5|{
+5|    float promedio = 0;
+5|    if (cantPiezas > 0)
+5|        promedio = pesoTotal / cantPiezas;
+5|    return promedio;
+5|}
+6|
+6|/* ===== Salida de resultados ===== */
+6|void salidaResultados(float pesoTotal, float pesoPromedio, int cantM, int cantT, int cantN)
+6|{
+6|    printf("\n===== RESULTADOS =====\n");
+6|    printf("Peso total producido: %.2f g\n", pesoTotal);
+6|    printf("Peso promedio por pieza: %.2f g\n", pesoPromedio);
+7|    mostrarTurnosOrdenados(cantM, cantT, cantN);
+6|}
+7|
+7|void mostrarTurnosOrdenados(int cantM, int cantT, int cantN)
+7|{
+7|    int c1 = cantM, c2 = cantT, c3 = cantN;
+7|    char t1 = 'M', t2 = 'T', t3 = 'N';
+7|
+7|    if (c1 < c2)
+7|        intercambiar(&c1, &c2, &t1, &t2);
+7|    if (c2 < c3)
+7|        intercambiar(&c2, &c3, &t2, &t3);
+7|    if (c1 < c2)
+7|        intercambiar(&c1, &c2, &t1, &t2);
+7|
+7|    printf("Piezas por turno (de mayor a menor):\n");
+7|    printf("  Turno %c: %d\n", t1, c1);
+7|    printf("  Turno %c: %d\n", t2, c2);
+7|    printf("  Turno %c: %d\n", t3, c3);
+7|}
+7|
+7|void intercambiar(int *cantA, int *cantB, char *turnoA, char *turnoB)
+7|{
+7|    int auxCant;
+7|    char auxTurno;
+7|
+7|    auxCant = *cantA;
+7|    *cantA = *cantB;
+7|    *cantB = auxCant;
+7|
+7|    auxTurno = *turnoA;
+7|    *turnoA = *turnoB;
+7|    *turnoB = auxTurno;
+7|}`;
+const LINES=TAGGED.split('\n').map(l=>{const i=l.indexOf('|');return{s:+l.slice(0,i),t:l.slice(i+1)}});
+const FULL=LINES.map(l=>l.t).join('\n');
+$('#fullCode').innerHTML=block(FULL);
+
+function fnCode(name){
+  const ls=FULL.split('\n');
+  const start=ls.findIndex(l=>new RegExp('^\\w+\\s+'+name+'\\(').test(l)&&!l.trim().endsWith(';'));
+  if(start<0)return '';
+  let end=start;while(end<ls.length&&ls[end]!=='}')end++;
+  return ls.slice(start,end+1).join('\n');
+}
+
+/* ---------- Mapa ---------- */
+const FN={
+main:'Es el director de orquesta. Solo declara las variables de resultados y llama a las tres funciones, en orden. Le pasa <code>&amp;</code> (la dirección) a entradaDatos porque esa función tiene que llenarle las variables.',
+entradaDatos:'Repite la carga hasta que el código sea -1. Por cada pieza pide turno y peso, suma el peso al total, cuenta la pieza y la cuenta en su turno. Recibe punteros porque modifica variables de main.',
+ingresarCodigo:'Función hoja: pide el código y lo vuelve a pedir mientras esté fuera de 1000 a 9999. El -1 se deja pasar porque es el centinela.',
+ingresarTurno:'Función hoja: pide el turno hasta que sea M, T o N. El espacio en <code>" %c"</code> evita que lea el Enter de la pregunta anterior.',
+ingresarPeso:'Función hoja: pide el peso hasta que esté entre 0.1 y 500.0.',
+contarPiezasPorTurno:'Suma 1 al contador del turno que corresponde. Recibe los tres contadores como punteros porque modifica más de un valor.',
+procesoDatos:'Hace los cálculos que se pueden hacer recién al final. Sin arreglos, el total y los contadores ya vienen calculados de la carga: acá queda el promedio.',
+calcularPesoPromedio:'Devuelve un único valor, así que usa <code>return</code>. El <code>if</code> evita dividir por cero si no se cargó ninguna pieza.',
+salidaResultados:'La única que muestra resultados por pantalla. No calcula nada nuevo.',
+mostrarTurnosOrdenados:'Ordena tres cantidades de mayor a menor con tres comparaciones, moviendo junto a cada cantidad la letra de su turno.',
+intercambiar:'Intercambia dos cantidades y sus dos letras usando una variable auxiliar. Recibe punteros porque cambia variables de quien la llama.'
+};
+function showFn(name){
+  document.querySelectorAll('.node').forEach(b=>b.classList.toggle('on',b.dataset.fn===name));
+  $('#detail').innerHTML=`<p>${FN[name]}</p><pre class="code">${block(fnCode(name))}</pre>`;
+}
+document.querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>showFn(b.dataset.fn)));
+showFn('main');
+
+/* ---------- Conceptos ---------- */
+const CONCEPTS=[
+{t:'Tipos y scanf',p:'Cada dato tiene un tipo y un formato. <code>int</code> → <code>%d</code>, <code>float</code> → <code>%f</code>, <code>char</code> → <code>" %c"</code>. En <code>scanf</code> siempre va <code>&amp;</code> delante de la variable.',c:String.raw`int codigo;   scanf("%d", &codigo);
+float peso;   scanf("%f", &peso);
+char turno;   scanf(" %c", &turno);`,
+q:'¿Qué formato lleva un float en scanf?',o:['%d','%f','%c'],a:1,e:'%f es para float. %d es para int y %c para char.'},
+{t:'Validar con do-while',p:'El <code>do-while</code> ejecuta el bloque <b>al menos una vez</b> y repite <b>mientras la condición sea verdadera</b>. Por eso la condición describe el dato <b>malo</b>: “mientras esté fuera de rango, volvé a pedir”.',c:String.raw`do
+{
+    printf("Peso (0.1 a 500.0): ");
+    scanf("%f", &peso);
+} while (peso < 0.1 || peso > 500.0);`,
+q:'La condición del do-while describe…',o:['el dato válido','el dato inválido'],a:1,e:'Se repite mientras la condición sea verdadera, así que tiene que ser verdadera cuando el dato está mal.'},
+{t:'Centinela y lectura anticipada',p:'Se lee el primer código <b>antes</b> del ciclo. El <code>while</code> pregunta si es el centinela. Adentro se cargan los otros datos y, al final, se lee el próximo código. El <code>while</code> acá está bien: no está validando, está repitiendo la carga.',c:String.raw`codigo = ingresarCodigo();
+while (codigo != -1)
+{
+    /* cargar y procesar la pieza */
+    codigo = ingresarCodigo();
+}`,
+q:'¿Dónde va el último ingresarCodigo()?',o:['Antes del while','Al final, dentro del while','Después del while'],a:1,e:'Al final de cada vuelta se lee el próximo código; si es -1, el while termina.'},
+{t:'Acumulador y contador',p:'Un <b>acumulador</b> suma valores que cambian (los pesos). Un <b>contador</b> suma de a 1. Los dos empiezan en 0 <b>antes</b> del ciclo y se actualizan <b>dentro</b>. Sin arreglos, esta es la única forma de no perder la información.',c:String.raw`total = 0;  cant = 0;        /* antes del ciclo */
+total = total + peso;        /* acumulador */
+cant = cant + 1;             /* contador   */`,
+q:'Si no inicializás el acumulador en 0…',o:['vale 0 igual','arranca con basura'],a:1,e:'Las variables locales en C no se inicializan solas: tienen cualquier valor.'},
+{t:'Funciones: prototipo y return',p:'El <b>prototipo</b> (la primera línea con <code>;</code>) va arriba de <code>main</code> y avisa que la función existe. Si la función devuelve <b>un solo valor</b>, lo hace con <code>return</code> y el tipo de la función es el de ese valor.',c:String.raw`float calcularPesoPromedio(float total, int cant);  /* prototipo */
+
+promedio = calcularPesoPromedio(total, cant);       /* llamada */`,
+q:'Una función que devuelve un único float se declara…',o:['void f(...)','float f(...)'],a:1,e:'El tipo de la función es el tipo de lo que devuelve con return.'},
+{t:'Punteros: & al llamar, * al usar',p:'Para que una función cambie una variable de <code>main</code>, le pasás su <b>dirección</b> con <code>&amp;</code>. La función la recibe con <code>*</code> en el parámetro y escribe con <code>*</code>. Si ya tenés un puntero, se pasa <b>tal cual</b>, sin <code>&amp;</code>.',c:String.raw`entradaDatos(&pesoTotal, ...);          /* en main  */
+void entradaDatos(float *pesoTotal, ...) /* recibe   */
+*pesoTotal = *pesoTotal + peso;          /* escribe  */`,
+q:'Dentro de entradaDatos, cantM ya es puntero. Para pasarlo a otra función escribís…',o:['&cantM','cantM','*cantM'],a:1,e:'cantM ya guarda una dirección: se pasa así. &cantM sería la dirección del puntero, y *cantM el número.'}
+];
+$('#concepts').innerHTML=CONCEPTS.map((c,i)=>`<div class="card"><h3>${c.t}</h3><p>${c.p}</p><pre class="code">${block(c.c)}</pre>
+<div class="mini"><b>${c.q}</b><div class="opts" data-c="${i}">${c.o.map((o,j)=>`<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="cfb${i}"></div></div></div>`).join('');
+document.querySelectorAll('#concepts .opts').forEach(box=>box.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const c=CONCEPTS[box.dataset.c],ok=+b.dataset.j===c.a;
+  box.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));
+  b.classList.add(ok?'right':'wrong');
+  const fb=$('#cfb'+box.dataset.c);fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Bien. ':'No. ')+c.e;
+}));
+
+/* ---------- Pasos ---------- */
+const STEPS=[
+{t:'El esqueleto y main',b:`<p>Antes de programar, leé el enunciado y anotá <b>qué hay que mostrar al final</b>: peso total, peso promedio y cuántas piezas hubo en cada turno. Esas son las variables de <code>main</code>.</p>
+<p>Escribí los prototipos de las tres funciones grandes y el <code>main</code> con las tres llamadas. Después vas a ir agregando el resto.</p>`,
+w:'entradaDatos tiene que <b>llenar</b> cinco variables de main, por eso recibe sus direcciones con &. procesoDatos llena una sola (el promedio). salidaResultados solo las lee, así que recibe los valores sin &.',
+x:'Poner printf, scanf o un ciclo dentro de main. El enunciado dice que main solo tiene variables y las tres llamadas.'},
+{t:'Las funciones hoja con do-while',b:`<p>Una función por cada dato que se ingresa. Cada una pide el dato, lo valida con <code>do-while</code> y lo devuelve con <code>return</code>.</p>
+<p>Las condiciones salen directo del enunciado, dadas vuelta: si el rango válido es 1000 a 9999, el dato es malo cuando es <code>&lt; 1000</code> <b>o</b> <code>&gt; 9999</code>.</p>`,
+w:'En el código, el -1 tiene que salir del do-while aunque esté fuera de rango. Por eso la condición empieza con <code>codigo != -1 &&</code>: si es -1, todo es falso y sale.',
+x:'En el turno se usa <b>&&</b>, no ||: “distinto de M <b>y</b> distinto de T <b>y</b> distinto de N”. Con || la condición siempre es verdadera y nunca sale. Y olvidar el espacio en <code>" %c"</code> hace que lea el Enter anterior.'},
+{t:'entradaDatos: el ciclo con centinela',b:`<p>Primero se lee un código. <b>Mientras no sea -1</b>, se cargan turno y peso, y al final de la vuelta se lee el código siguiente.</p>
+<p>Las variables <code>codigo</code>, <code>turno</code> y <code>peso</code> son locales: se pisan en cada vuelta. Por eso no hacen falta arreglos, pero hay que usar cada valor antes de pasar a la pieza siguiente.</p>`,
+w:'Si leyeras el código solo dentro del ciclo, el -1 se procesaría como si fuera una pieza. La lectura anticipada (antes del while) lo evita.',
+x:'Validar el código con while en lugar de do-while dentro de ingresarCodigo. El while de entradaDatos está bien porque no valida: repite la carga.'},
+{t:'Acumular y contar mientras cargás',b:`<p>Este es el corazón de la versión sin arreglos. Antes del ciclo, todo en 0. Dentro del ciclo, por cada pieza: sumás el peso al total, sumás 1 a la cantidad y sumás 1 al turno que corresponde.</p>
+<p>Para contar por turno se usa una función aparte que recibe los tres contadores como punteros, porque puede cambiar cualquiera de los tres.</p>`,
+w:'En entradaDatos, <code>cantM</code> ya es un puntero (una dirección). Para pasárselo a contarPiezasPorTurno va sin & y sin *: la dirección sigue viajando.',
+x:'Escribir <code>*cantPiezas++</code>: por precedencia incrementa el puntero, no el número. Usá <code>*cantPiezas = *cantPiezas + 1;</code> o <code>(*cantPiezas)++;</code>.'},
+{t:'procesoDatos y el promedio',b:`<p>El promedio es lo único que hay que calcular al final: total dividido cantidad. <code>calcularPesoPromedio</code> devuelve un único valor, así que usa <code>return</code>.</p>
+<p><code>procesoDatos</code> recibe un puntero para dejar el resultado en la variable de main.</p>`,
+w:'Si el primer código que se ingresa es -1, la cantidad es 0. Dividir por 0 es un error, por eso el if deja el promedio en 0.',
+x:'Si total y cantidad fueran los dos int, <code>total / cant</code> daría una división entera (7 / 2 = 3). Acá no pasa porque el total es float; si pasara, se escribe <code>(float) total / cant</code>.'},
+{t:'salidaResultados',b:`<p>Solo muestra. Recibe los valores (sin punteros, porque no cambia nada) y los imprime con <code>printf</code>.</p>
+<p><code>%.2f</code> muestra un float con dos decimales.</p>`,
+w:'Separar “calcular” de “mostrar” es justo lo que evalúa el profe: cada función hace una sola cosa.',
+x:'Mostrar resultados desde entradaDatos o procesoDatos. Los printf de resultados van solo acá.'},
+{t:'Ordenar los turnos de mayor a menor',b:`<p>Sin arreglos, ordenar tres valores se hace con <b>tres comparaciones</b>: comparás el 1 con el 2, el 2 con el 3 y otra vez el 1 con el 2. Cada vez que están al revés, los intercambiás.</p>
+<p>Cada cantidad viaja con la letra de su turno, para no perder a quién pertenece. Probá a mano con M=1, T=2, N=3: después de los tres ifs queda N=3, T=2, M=1.</p>`,
+w:'intercambiar cambia variables de mostrarTurnosOrdenados, así que recibe sus direcciones (&c1, &t1...). Es el mismo patrón de punteros de siempre.',
+x:'Hacer el intercambio sin variable auxiliar: <code>a = b; b = a;</code> deja los dos iguales y perdés un valor.'}
+];
+let step=0;
+function renderStep(){
+  $('#stepBtns').innerHTML=STEPS.map((s,i)=>`<button type="button" data-i="${i}" class="${i===step?'on':i<step?'done':''}" aria-label="Paso ${i+1}: ${esc(s.t)}">${i+1}</button>`).join('');
+  const s=STEPS[step],n=step+1;
+  $('#stepText').innerHTML=`<h3>Paso ${n}. ${s.t}</h3>${s.b}<div class="why"><b>Por qué</b>${s.w}</div><div class="trap"><b>Error típico</b>${s.x}</div>
+  <div class="stepnav"><button type="button" id="prev" ${step?'':'disabled'}>Anterior</button><button type="button" class="pri" id="next" ${step<STEPS.length-1?'':'disabled'}>Siguiente paso</button></div>`;
+  const code=$('#stepCode');
+  code.innerHTML=LINES.filter(l=>l.s<=n).map(l=>`<div class="${l.s===n?'nw':'old'}">${hl(l.t)||' '}</div>`).join('');
+  const first=code.querySelector('.nw');if(first)code.scrollTop=first.offsetTop-code.offsetTop-40;
+  $('#prev').onclick=()=>{step--;renderStep()};
+  $('#next').onclick=()=>{step++;renderStep()};
+}
+$('#stepBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.i;renderStep()}});
+renderStep();
+
+/* ---------- Simulador ---------- */
+const PROMPT={codigo:'Codigo de pieza (1000 a 9999, -1 para terminar): ',turno:'Turno (M = Manana, T = Tarde, N = Noche): ',peso:'Peso en gramos (0.1 a 500.0): '};
+const FNAME={codigo:'ingresarCodigo()',turno:'ingresarTurno()',peso:'ingresarPeso()',fin:'salidaResultados()'};
+let S;
+function simReset(){
+  S={fase:'codigo',codigo:null,turno:null,peso:null,pesoTotal:0,cantPiezas:0,cantM:0,cantT:0,cantN:0,pesoPromedio:null};
+  $('#term').innerHTML='';
+  out('sys','/* entradaDatos(): total y contadores en 0 */');
+  out('',PROMPT.codigo);
+  explain('Se ejecuta la lectura anticipada: el primer código se lee <b>antes</b> del while.');
+  drawVars([]);
+  $('#simIn').disabled=false;
+}
+function out(cls,txt){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;$('#term').appendChild(d);$('#term').scrollTop=1e9}
+function explain(html){$('#now').innerHTML=`<span class="fn">${FNAME[S.fase]||''}</span><div>${html}</div>`}
+function drawVars(changed){
+  const V=[['codigo',S.codigo],['turno',S.turno===null?null:"'"+S.turno+"'"],['peso',S.peso],['*cantPiezas',S.cantPiezas],['*pesoTotal',+S.pesoTotal.toFixed(2)],['*cantM',S.cantM],['*cantT',S.cantT],['*cantN',S.cantN]];
+  $('#vars').innerHTML=V.map(([k,v])=>`<div class="var ${changed.includes(k)?'flash':''}"><span>${k}</span><b>${v===null?'—':esc(v)}</b></div>`).join('');
+}
+function submit(raw){
+  if(S.fase==='fin')return;
+  const v=raw.trim();
+  out('in',v);
+  if(S.fase==='codigo'){
+    const c=Number(v);
+    if(v===''||!Number.isInteger(c)){out('err','  (no es un entero)');out('',PROMPT.codigo);explain('En C real, escribir letras donde se espera %d rompe el scanf. En el parcial no se pide controlar eso.');return}
+    S.codigo=c;
+    const bad=c!==-1&&(c<1000||c>9999);
+    if(bad){out('',PROMPT.codigo);explain(`<code>codigo != -1 && (codigo &lt; 1000 || codigo &gt; 9999)</code><br>${c} != -1 es verdadero, y ${c} está fuera de rango → la condición es <b>verdadera</b> → el do-while vuelve a pedir.`);drawVars(['codigo']);return}
+    if(c===-1){finish();return}
+    S.fase='turno';out('',PROMPT.turno);
+    explain(`${c} está entre 1000 y 9999 → la condición es falsa → sale del do-while y lo devuelve con return. Como no es -1, el while de entradaDatos entra a cargar la pieza.`);
+    drawVars(['codigo']);return;
+  }
+  if(S.fase==='turno'){
+    const t=v.charAt(0)||' ';
+    S.turno=t;
+    const bad=t!=='M'&&t!=='T'&&t!=='N';
+    if(bad){out('',PROMPT.turno);explain(`<code>turno != 'M' && turno != 'T' && turno != 'N'</code><br>'${esc(t)}' es distinto de las tres → verdadera → vuelve a pedir.${t==='m'||t==='t'||t==='n'?' Ojo: en C la minúscula es otro carácter.':''}`);drawVars(['turno']);return}
+    S.fase='peso';out('',PROMPT.peso);
+    explain(`'${t}' es igual a una de las tres → la condición es falsa → sale y lo devuelve.`);
+    drawVars(['turno']);return;
+  }
+  if(S.fase==='peso'){
+    const p=Number(v.replace(',','.'));
+    if(v===''||isNaN(p)){out('err','  (no es un número)');out('',PROMPT.peso);return}
+    S.peso=p;
+    if(p<0.1||p>500){out('',PROMPT.peso);explain(`<code>peso &lt; 0.1 || peso &gt; 500.0</code><br>${p} está fuera de rango → verdadera → vuelve a pedir.`);drawVars(['peso']);return}
+    S.pesoTotal+=p;S.cantPiezas++;
+    const k='cant'+S.turno;S[k]++;
+    S.fase='codigo';
+    out('sys',`/* pieza guardada en los acumuladores: total += ${p}, cantPiezas + 1, cant${S.turno} + 1 */`);
+    out('',PROMPT.codigo);
+    explain(`Peso válido. Se ejecutan <code>*pesoTotal = *pesoTotal + peso;</code>, <code>*cantPiezas = *cantPiezas + 1;</code> y contarPiezasPorTurno suma 1 a <code>*cant${S.turno}</code>. Ahora se lee el próximo código (última línea del while).`);
+    drawVars(['peso','*cantPiezas','*pesoTotal','*'+k]);
+  }
+}
+function finish(){
+  S.fase='fin';
+  S.pesoPromedio=S.cantPiezas>0?S.pesoTotal/S.cantPiezas:0;
+  let c=[S.cantM,S.cantT,S.cantN],t=['M','T','N'];
+  const sw=(i,j)=>{if(c[i]<c[j]){[c[i],c[j]]=[c[j],c[i]];[t[i],t[j]]=[t[j],t[i]]}};
+  sw(0,1);sw(1,2);sw(0,1);
+  out('res','');out('res','===== RESULTADOS =====');
+  out('res','Peso total producido: '+S.pesoTotal.toFixed(2)+' g');
+  out('res','Peso promedio por pieza: '+S.pesoPromedio.toFixed(2)+' g');
+  out('res','Piezas por turno (de mayor a menor):');
+  for(let i=0;i<3;i++)out('res',`  Turno ${t[i]}: ${c[i]}`);
+  explain(`Entró el -1: el while de entradaDatos termina. procesoDatos calcula ${S.pesoTotal.toFixed(2)} / ${S.cantPiezas} = ${S.pesoPromedio.toFixed(2)}${S.cantPiezas?'':' (como no hay piezas, el if lo deja en 0)'}. salidaResultados ordena con tres comparaciones y muestra todo.`);
+  drawVars(['codigo']);
+  $('#simIn').disabled=true;
+}
+$('#simForm').addEventListener('submit',e=>{e.preventDefault();submit($('#simIn').value);$('#simIn').value='';$('#simIn').focus()});
+$('#simReset').addEventListener('click',simReset);
+$('#simDemo').addEventListener('click',()=>{simReset();['1500','M','120.5','50','2300','x','T','600','80','4100','N','200','4200','N','45.3'].forEach(submit);$('#simIn').focus()});
+simReset();
+['1500','M','120.5','2300','x','T'].forEach(submit);
+
+/* ---------- Huecos ---------- */
+const BLANKS=[
+{t:'Validar el código (con el centinela)',c:String.raw`} while (codigo != {0} && (codigo < {1} || codigo > {2}));`,a:[['-1'],['1000'],['9999']]},
+{t:'Validar el turno',c:String.raw`scanf("{0}", &turno);
+} while (turno != 'M' {1} turno != 'T' {1} turno != 'N');`,a:[[' %c'],['&&']]},
+{t:'Pasar y usar punteros',c:String.raw`/* en main */
+entradaDatos({0}pesoTotal, &cantPiezas, &cantM, &cantT, &cantN);
+/* dentro de entradaDatos */
+{1}pesoTotal = {1}pesoTotal + peso;
+contarPiezasPorTurno(turno, {2}, cantT, cantN);`,a:[['&'],['*'],['cantM']]},
+{t:'El ciclo con centinela',c:String.raw`codigo = ingresarCodigo();
+{0} (codigo != -1)
+{
+    turno = ingresarTurno();
+    peso = ingresarPeso();
+    ...
+    codigo = {1};
+}`,a:[['while'],['ingresarCodigo()']]},
+{t:'El promedio sin dividir por cero',c:String.raw`float calcularPesoPromedio(float pesoTotal, int cantPiezas)
+{
+    float promedio = 0;
+    if (cantPiezas {0} 0)
+        promedio = pesoTotal / cantPiezas;
+    {1} promedio;
+}`,a:[['>','!='],['return']]}
+];
+const norm=s=>s.replace(/\s+/g,' ').trim().replace(/\s*\(\s*\)/,'()');
+$('#blanks').innerHTML=BLANKS.map((b,i)=>{
+  const html=esc(b.c).replace(/\{(\d)\}/g,(m,k)=>`<input class="blank" data-b="${i}" data-k="${k}" aria-label="Hueco ${+k+1}" size="${Math.max(3,b.a[k][0].length+1)}" autocomplete="off" spellcheck="false">`);
+  return `<div class="ex"><h3>${i+1}. ${b.t}</h3><pre>${html}</pre><div class="opts"><button type="button" data-chk="${i}">Corregir</button><button type="button" data-sol="${i}">Ver respuesta</button></div><div class="fb" id="bfb${i}"></div></div>`;
+}).join('');
+$('#blanks').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+(b.dataset.chk??b.dataset.sol),B=BLANKS[i],ins=[...document.querySelectorAll(`.blank[data-b="${i}"]`)];
+  if(b.dataset.sol!==undefined){ins.forEach(x=>{x.value=B.a[x.dataset.k][0]});}
+  let ok=0;
+  ins.forEach(x=>{const good=B.a[x.dataset.k].some(r=>r===' %c'?x.value===' %c':norm(x.value)===norm(r));x.classList.toggle('good',good);x.classList.toggle('bad',!good);if(good)ok++});
+  const fb=$('#bfb'+i);
+  if(ok===ins.length){fb.className='fb ok';fb.textContent='Todo bien.'}
+  else{fb.className='fb no';fb.textContent=`${ok} de ${ins.length} bien.`+(i===1?' Pista: el formato del char lleva un espacio adelante.':'')}
+});
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+{q:'¿Por qué la condición de ingresarCodigo empieza con codigo != -1 && ...?',o:['Para que el -1 pueda salir del do-while aunque esté fuera de rango','Para que el -1 cuente como una pieza más','Porque el -1 está entre 1000 y 9999'],a:0,e:'El centinela queda exceptuado de la validación: si es -1, la condición es falsa y sale.'},
+{q:'¿Qué hace *cantPiezas++ ?',o:['Suma 1 a la cantidad','Mueve el puntero y no cambia la cantidad','Da error de compilación'],a:1,e:'El ++ se aplica antes que el *. Escribí (*cantPiezas)++ o *cantPiezas = *cantPiezas + 1.'},
+{q:'¿Para qué sirve el espacio en scanf(" %c", &turno)?',o:['Para leer dos caracteres','Para saltear el Enter que quedó del dato anterior','No sirve para nada'],a:1,e:'Después de un scanf("%d") queda un Enter en el buffer. Sin el espacio, %c lo lee como si fuera el turno.'},
+{q:'Una función que debe devolver el promedio (un solo valor) debe…',o:['usar return','recibir un puntero','imprimirlo'],a:0,e:'Regla del enunciado: un valor → return; más de uno → punteros.'},
+{q:'contarPiezasPorTurno modifica tres contadores. ¿Cómo los devuelve?',o:['Con tres return','Con un return que suma los tres','Por parámetros puntero'],a:2,e:'Una función tiene un solo return. Para varios valores, punteros.'},
+{q:'Sin arreglos, ¿por qué el total de peso se suma dentro del ciclo de carga?',o:['Porque es más rápido','Porque la variable peso se pisa con la pieza siguiente','Porque el enunciado lo prohíbe al final'],a:1,e:'No hay dónde guardar cada peso. Si no lo sumás en ese momento, lo perdés.'},
+{q:'¿Por qué validar con do-while y no con while?',o:['El dato hay que pedirlo al menos una vez, y el enunciado exige do-while','Porque while no existe en C','Da lo mismo'],a:0,e:'El do-while pide primero y valida después. Además el enunciado lo exige: usar while para validar se descuenta.'},
+{q:'El usuario ingresa -1 como primer código. ¿Qué muestra el promedio?',o:['Un error por división por cero','0.00 gracias al if','-1'],a:1,e:'cantPiezas es 0, el if no entra y el promedio queda en 0.'},
+{q:'¿Cuál de estas líneas puede ir dentro de main?',o:['printf("Total: %.2f", pesoTotal);','procesoDatos(pesoTotal, cantPiezas, &pesoPromedio);','while (codigo != -1)'],a:1,e:'main solo tiene declaraciones y las tres llamadas.'},
+{q:'Si total y cant son int, ¿cuánto da total / cant con total = 7 y cant = 2?',o:['3.5','3','4'],a:1,e:'División entera: se pierde la parte decimal. Se arregla con (float) total / cant.'}
+];
+let score=0,answered=new Set();
+$('#scoreOf').textContent='de '+QUIZ.length;
+$('#quiz').innerHTML=QUIZ.map((q,i)=>`<div class="qz"><h3>${i+1}. ${esc(q.q)}</h3><div class="opts" data-q="${i}">${q.o.map((o,j)=>`<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="qfb${i}"></div></div>`).join('');
+$('#quiz').addEventListener('click',e=>{
+  const b=e.target.closest('button'),box=e.target.closest('.opts');if(!b||!box)return;
+  const i=+box.dataset.q,q=QUIZ[i],ok=+b.dataset.j===q.a;
+  box.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));
+  b.classList.add(ok?'right':'wrong');
+  if(!answered.has(i)){answered.add(i);if(ok)score++;$('#score').textContent=score}
+  const fb=$('#qfb'+i);fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Bien. ':'No. ')+q.e+(answered.has(i)&&!ok?' (el puntaje cuenta solo el primer intento)':'');
+});
+
+/* ---------- Variantes ---------- */
+const VARIANTS=[
+{t:'Kiosco “La Esquina”',en:`Registrar las ventas del día. Para cada venta se ingresa el <b>código de producto</b> (100 a 999), el <b>medio de pago</b> ('E' efectivo, 'D' débito, 'T' transferencia) y el <b>importe</b> (1 a 100000). La carga termina cuando el código es <b>0</b>. Informar el total recaudado, el importe promedio por venta y la cantidad de ventas por medio de pago, de mayor a menor. Sin arreglos, con la misma arquitectura.`,
+map:[['codigo (1000 a 9999)','codigoProducto (100 a 999)'],['centinela -1','centinela 0'],["turno 'M' 'T' 'N'","medio 'E' 'D' 'T'"],['peso (0.1 a 500.0)','importe (1 a 100000)'],['pesoTotal, pesoPromedio','totalRecaudado, importePromedio'],['cantM, cantT, cantN','cantE, cantD, cantT']],
+hint:'Es el mismo programa con otros nombres. Hacé primero la tabla de equivalencias en tu hoja y después copiá la estructura de memoria.',
+sol:String.raw`#include <stdio.h>
+
+void  entradaDatos(float *total, int *cantVentas, int *cantE, int *cantD, int *cantT);
+int   ingresarCodigo(void);
+char  ingresarMedio(void);
+float ingresarImporte(void);
+void  contarPorMedio(char medio, int *cantE, int *cantD, int *cantT);
+void  procesoDatos(float total, int cantVentas, float *promedio);
+float calcularPromedio(float total, int cant);
+void  salidaResultados(float total, float promedio, int cantE, int cantD, int cantT);
+void  mostrarMediosOrdenados(int cantE, int cantD, int cantT);
+void  intercambiar(int *cantA, int *cantB, char *medioA, char *medioB);
+
+int main(void)
+{
+    float total, promedio;
+    int cantVentas, cantE, cantD, cantT;
+
+    entradaDatos(&total, &cantVentas, &cantE, &cantD, &cantT);
+    procesoDatos(total, cantVentas, &promedio);
+    salidaResultados(total, promedio, cantE, cantD, cantT);
+
+    return 0;
+}
+
+void entradaDatos(float *total, int *cantVentas, int *cantE, int *cantD, int *cantT)
+{
+    int codigo;
+    char medio;
+    float importe;
+
+    *total = 0;
+    *cantVentas = 0;
+    *cantE = 0;
+    *cantD = 0;
+    *cantT = 0;
+
+    codigo = ingresarCodigo();
+    while (codigo != 0)
+    {
+        medio = ingresarMedio();
+        importe = ingresarImporte();
+
+        *total = *total + importe;
+        *cantVentas = *cantVentas + 1;
+        contarPorMedio(medio, cantE, cantD, cantT);
+
+        codigo = ingresarCodigo();
+    }
+}
+
+int ingresarCodigo(void)
+{
+    int codigo;
+    do
+    {
+        printf("Codigo de producto (100 a 999, 0 para terminar): ");
+        scanf("%d", &codigo);
+    } while (codigo != 0 && (codigo < 100 || codigo > 999));
+    return codigo;
+}
+
+char ingresarMedio(void)
+{
+    char medio;
+    do
+    {
+        printf("Medio de pago (E, D o T): ");
+        scanf(" %c", &medio);
+    } while (medio != 'E' && medio != 'D' && medio != 'T');
+    return medio;
+}
+
+float ingresarImporte(void)
+{
+    float importe;
+    do
+    {
+        printf("Importe (1 a 100000): ");
+        scanf("%f", &importe);
+    } while (importe < 1 || importe > 100000);
+    return importe;
+}
+
+void contarPorMedio(char medio, int *cantE, int *cantD, int *cantT)
+{
+    if (medio == 'E')
+        *cantE = *cantE + 1;
+    else if (medio == 'D')
+        *cantD = *cantD + 1;
+    else
+        *cantT = *cantT + 1;
+}
+
+void procesoDatos(float total, int cantVentas, float *promedio)
+{
+    *promedio = calcularPromedio(total, cantVentas);
+}
+
+float calcularPromedio(float total, int cant)
+{
+    float r = 0;
+    if (cant > 0)
+        r = total / cant;
+    return r;
+}
+
+void salidaResultados(float total, float promedio, int cantE, int cantD, int cantT)
+{
+    printf("\nTotal recaudado: $%.2f\n", total);
+    printf("Importe promedio por venta: $%.2f\n", promedio);
+    mostrarMediosOrdenados(cantE, cantD, cantT);
+}
+
+void mostrarMediosOrdenados(int cantE, int cantD, int cantT)
+{
+    int c1 = cantE, c2 = cantD, c3 = cantT;
+    char m1 = 'E', m2 = 'D', m3 = 'T';
+
+    if (c1 < c2)
+        intercambiar(&c1, &c2, &m1, &m2);
+    if (c2 < c3)
+        intercambiar(&c2, &c3, &m2, &m3);
+    if (c1 < c2)
+        intercambiar(&c1, &c2, &m1, &m2);
+
+    printf("Ventas por medio de pago (de mayor a menor):\n");
+    printf("  %c: %d\n", m1, c1);
+    printf("  %c: %d\n", m2, c2);
+    printf("  %c: %d\n", m3, c3);
+}
+
+void intercambiar(int *cantA, int *cantB, char *medioA, char *medioB)
+{
+    int auxCant;
+    char auxMedio;
+
+    auxCant = *cantA;
+    *cantA = *cantB;
+    *cantB = auxCant;
+
+    auxMedio = *medioA;
+    *medioA = *medioB;
+    *medioB = auxMedio;
+}`},
+{t:'Gimnasio “Fuerza”',en:`Registrar los socios inscriptos. Para cada socio se ingresa el <b>número de socio</b> (1 a 5000), la <b>edad</b> (14 a 90) y el <b>plan</b> ('B' básico, 'P' premium). La carga termina con número de socio <b>0</b>. Informar la edad promedio, el número del socio de mayor edad (y su edad) y el porcentaje de socios con plan premium. Sin arreglos.`,
+map:[['acumulador de peso','sumaEdades (int)'],['contador por turno','contador de premium'],['(nuevo) máximo','edadMax y socioMax, se actualizan si llega una edad mayor'],['(nuevo) porcentaje','cantP * 100.0 / cantSocios'],['(nuevo) división entera','(float) sumaEdades / cantSocios']],
+hint:'Acá aparecen dos cosas nuevas que pueden tomarte: el máximo (empieza en un valor menor a cualquier edad válida, por ejemplo 0, y se reemplaza con un if) y el porcentaje. Ojo: sumaEdades es int, así que el promedio necesita (float).',
+sol:String.raw`#include <stdio.h>
+
+void  entradaDatos(int *cantSocios, int *sumaEdades, int *edadMax, int *socioMax, int *cantP);
+int   ingresarNumeroSocio(void);
+int   ingresarEdad(void);
+char  ingresarPlan(void);
+void  actualizarMayor(int numero, int edad, int *edadMax, int *socioMax);
+void  procesoDatos(int cantSocios, int sumaEdades, int cantP, float *edadPromedio, float *porcPremium);
+float calcularPromedio(int suma, int cantidad);
+float calcularPorcentaje(int parte, int total);
+void  salidaResultados(int cantSocios, float edadPromedio, int socioMax, int edadMax, float porcPremium);
+
+int main(void)
+{
+    int cantSocios, sumaEdades, edadMax, socioMax, cantP;
+    float edadPromedio, porcPremium;
+
+    entradaDatos(&cantSocios, &sumaEdades, &edadMax, &socioMax, &cantP);
+    procesoDatos(cantSocios, sumaEdades, cantP, &edadPromedio, &porcPremium);
+    salidaResultados(cantSocios, edadPromedio, socioMax, edadMax, porcPremium);
+
+    return 0;
+}
+
+void entradaDatos(int *cantSocios, int *sumaEdades, int *edadMax, int *socioMax, int *cantP)
+{
+    int numero, edad;
+    char plan;
+
+    *cantSocios = 0;
+    *sumaEdades = 0;
+    *edadMax = 0;
+    *socioMax = 0;
+    *cantP = 0;
+
+    numero = ingresarNumeroSocio();
+    while (numero != 0)
+    {
+        edad = ingresarEdad();
+        plan = ingresarPlan();
+
+        *cantSocios = *cantSocios + 1;
+        *sumaEdades = *sumaEdades + edad;
+        actualizarMayor(numero, edad, edadMax, socioMax);
+        if (plan == 'P')
+            *cantP = *cantP + 1;
+
+        numero = ingresarNumeroSocio();
+    }
+}
+
+int ingresarNumeroSocio(void)
+{
+    int numero;
+    do
+    {
+        printf("Numero de socio (1 a 5000, 0 para terminar): ");
+        scanf("%d", &numero);
+    } while (numero != 0 && (numero < 1 || numero > 5000));
+    return numero;
+}
+
+int ingresarEdad(void)
+{
+    int edad;
+    do
+    {
+        printf("Edad (14 a 90): ");
+        scanf("%d", &edad);
+    } while (edad < 14 || edad > 90);
+    return edad;
+}
+
+char ingresarPlan(void)
+{
+    char plan;
+    do
+    {
+        printf("Plan (B = basico, P = premium): ");
+        scanf(" %c", &plan);
+    } while (plan != 'B' && plan != 'P');
+    return plan;
+}
+
+void actualizarMayor(int numero, int edad, int *edadMax, int *socioMax)
+{
+    if (edad > *edadMax)
+    {
+        *edadMax = edad;
+        *socioMax = numero;
+    }
+}
+
+void procesoDatos(int cantSocios, int sumaEdades, int cantP, float *edadPromedio, float *porcPremium)
+{
+    *edadPromedio = calcularPromedio(sumaEdades, cantSocios);
+    *porcPremium = calcularPorcentaje(cantP, cantSocios);
+}
+
+float calcularPromedio(int suma, int cantidad)
+{
+    float r = 0;
+    if (cantidad > 0)
+        r = (float) suma / cantidad;
+    return r;
+}
+
+float calcularPorcentaje(int parte, int total)
+{
+    float r = 0;
+    if (total > 0)
+        r = parte * 100.0 / total;
+    return r;
+}
+
+void salidaResultados(int cantSocios, float edadPromedio, int socioMax, int edadMax, float porcPremium)
+{
+    if (cantSocios == 0)
+        printf("\nNo se cargaron socios.\n");
+    else
+    {
+        printf("\nEdad promedio: %.1f\n", edadPromedio);
+        printf("Socio de mayor edad: %d (%d anios)\n", socioMax, edadMax);
+        printf("Porcentaje de socios premium: %.1f%%\n", porcPremium);
+    }
+}`}
+];
+$('#variants').innerHTML=VARIANTS.map((v,i)=>`<div class="ex" style="margin-bottom:40px"><h3>${i+1}. ${v.t}</h3><p>${v.en}</p>
+<div class="scroll"><table><thead><tr><th>En QuantumSoft</th><th>En este ejercicio</th></tr></thead><tbody>${v.map.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
+<details><summary>Ver una pista</summary><p style="margin-top:10px">${v.hint}</p></details>
+<details><summary>Ver la solución completa</summary><div class="copyrow" style="margin-top:10px"><span></span><button type="button" data-copy="${i}">Copiar</button></div><pre class="code">${block(v.sol)}</pre></details></div>`).join('');
+
+async function copy(txt,btn){
+  try{await navigator.clipboard.writeText(txt);btn.textContent='Copiado'}catch(e){btn.textContent='Seleccioná el código y copialo a mano'}
+  setTimeout(()=>{btn.textContent=btn.id==='copyAll'?'Copiar código':'Copiar'},2000);
+}
+$('#copyAll').addEventListener('click',e=>copy(FULL,e.currentTarget));
+$('#variants').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(VARIANTS[b.dataset.copy].sol,b)});
+
+/* ---------- Checklist ---------- */
+const CHECKS=['Los prototipos de todas las funciones están arriba de main','main tiene solo declaraciones y las tres llamadas, en orden','No hay variables globales','Cada dato ingresado tiene su función hoja con do-while','La condición del do-while describe el dato inválido','El código deja pasar el centinela (-1) sin validarlo','El turno usa " %c" con espacio y && entre las comparaciones','El primer código se lee antes del while y el siguiente al final de la vuelta','Total y contadores empiezan en 0 antes del ciclo','En main se pasa & a lo que una función tiene que modificar','Dentro de la función se escribe con *: *total = *total + peso;','Un puntero que ya tenés se pasa sin & (cantM, no &cantM)','Un único resultado vuelve con return; varios, por punteros','El promedio no divide por cero','Los printf de resultados están solo en salidaResultados','Los turnos se muestran de mayor a menor'];
+let done={};try{done=JSON.parse(localStorage.getItem('qs-check')||'{}')}catch(e){}
+function drawChecks(){
+  $('#checks').innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" id="chk${i}" ${done[i]?'checked':''}><span>${esc(c)}</span></label></li>`).join('');
+  $('#checkBar').style.width=(Object.values(done).filter(Boolean).length/CHECKS.length*100)+'%';
+}
+$('#checks').addEventListener('change',e=>{const i=e.target.id.slice(3);done[i]=e.target.checked;try{localStorage.setItem('qs-check',JSON.stringify(done))}catch(_){}$('#checkBar').style.width=(Object.values(done).filter(Boolean).length/CHECKS.length*100)+'%'});
+drawChecks();
+}
+</script>
+</body>
+</html>
